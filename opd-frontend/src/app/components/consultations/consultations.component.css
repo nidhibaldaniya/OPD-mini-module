@@ -1,0 +1,31 @@
+.history-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.history-filter select {
+  min-width: 240px;
+}
+
+.field-warning {
+  color: #b45309;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+input[readonly] {
+  background-color: #f3f4f6;
+  color: #374151;
+}
+
+@media (max-width: 600px) {
+  .history-filter {
+    width: 100%;
+  }
+
+  .history-filter select {
+    width: 100%;
+  }
+}

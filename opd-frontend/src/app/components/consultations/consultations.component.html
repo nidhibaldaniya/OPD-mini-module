@@ -1,0 +1,173 @@
+<div class="page-container">
+  <h2>Doctor Consultation</h2>
+
+  <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
+  <div *ngIf="errorMessage" class="alert alert-error">{{ errorMessage }}</div>
+
+  <section class="card">
+    <h3>Consultation Form</h3>
+    <form [formGroup]="consultationForm" (ngSubmit)="onCompleteConsultation()" novalidate>
+      <div class="form-grid">
+        <div class="form-group full-width">
+          <label for="consultationAppointment">Select Appointment *</label>
+          <select
+            id="consultationAppointment"
+            formControlName="appointmentId"
+            (change)="onAppointmentSelectionChange()"
+          >
+            <option value="">
+              {{ loadingAppointments ? 'Loading appointments...' : '-- Select Appointment --' }}
+            </option>
+            <option *ngFor="let appointment of appointments" [value]="appointment.id">
+              #{{ appointment.id }} - {{ appointment.patientName }} | {{ appointment.doctorName }}
+              ({{ appointment.appointmentDate }} {{ appointment.appointmentTime }}) [{{ appointment.status }}]
+            </option>
+          </select>
+          <small class="field-error" *ngIf="isFieldInvalid('appointmentId')">
+            Please select an appointment.
+          </small>
+          <small class="field-warning" *ngIf="isSelectedAppointmentCompleted()">
+            This appointment is already COMPLETED. Duplicate consultations are not allowed.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="displayPatientName">Patient Name</label>
+          <input
+            id="displayPatientName"
+            type="text"
+            [value]="selectedAppointment ? selectedAppointment.patientName : ''"
+            placeholder="Auto-filled after selecting appointment"
+            readonly
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="displayDoctorName">Doctor Name</label>
+          <input
+            id="displayDoctorName"
+            type="text"
+            [value]="selectedAppointment ? selectedAppointment.doctorName : ''"
+            placeholder="Auto-filled after selecting appointment"
+            readonly
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="bloodPressure">Blood Pressure *</label>
+          <input
+            id="bloodPressure"
+            type="text"
+            formControlName="bloodPressure"
+            placeholder="e.g. 120/80"
+          />
+          <small class="field-error" *ngIf="isFieldInvalid('bloodPressure')">
+            Blood pressure is required.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="temperature">Temperature (°F) *</label>
+          <input
+            id="temperature"
+            type="number"
+            step="0.1"
+            formControlName="temperature"
+            placeholder="e.g. 98.6"
+          />
+          <small class="field-error" *ngIf="isFieldInvalid('temperature')">
+            Temperature is required.
+          </small>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="notes">Consultation Notes *</label>
+          <textarea
+            id="notes"
+            rows="3"
+            formControlName="notes"
+            placeholder="Enter diagnosis, vitals remarks, and prescription notes"
+          ></textarea>
+          <small class="field-error" *ngIf="isFieldInvalid('notes')">
+            Consultation notes are required.
+          </small>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="
+            submitting || consultationForm.invalid || isSelectedAppointmentCompleted()
+          "
+        >
+          {{ submitting ? 'Saving Consultation...' : 'Complete Consultation' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="section-header">
+      <h3>Completed Consultation History</h3>
+      <div class="history-filter">
+        <label for="historyPatientSelect">Patient:</label>
+        <select
+          id="historyPatientSelect"
+          [ngModel]="selectedHistoryPatientId"
+          (ngModelChange)="onHistoryPatientChange($event)"
+        >
+          <option value="">
+            {{ loadingPatients ? 'Loading patients...' : '-- Select Patient --' }}
+          </option>
+          <option *ngFor="let patient of patients" [value]="patient.id">
+            {{ patient.name }} ({{ patient.phoneNumber }})
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <div *ngIf="historyErrorMessage" class="alert alert-error">
+      {{ historyErrorMessage }}
+    </div>
+
+    <p *ngIf="loadingHistory" class="info-text">Loading consultation history...</p>
+
+    <div class="table-wrapper" *ngIf="!loadingHistory">
+      <p *ngIf="!selectedHistoryPatientId" class="empty-message">
+        Select a patient to view completed consultations.
+      </p>
+
+      <table *ngIf="selectedHistoryPatientId && consultationHistory.length > 0">
+        <thead>
+          <tr>
+            <th>Consultation ID</th>
+            <th>Appointment ID</th>
+            <th>Blood Pressure</th>
+            <th>Temperature</th>
+            <th>Notes</th>
+            <th>Consultation Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of consultationHistory">
+            <td>{{ item.id }}</td>
+            <td>{{ item.appointmentId }}</td>
+            <td>{{ item.bloodPressure }}</td>
+            <td>{{ item.temperature }}</td>
+            <td>{{ item.notes }}</td>
+            <td>{{ item.consultationDate | date : 'medium' }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p
+        *ngIf="selectedHistoryPatientId && consultationHistory.length === 0 && !historyErrorMessage"
+        class="empty-message"
+      >
+        No completed consultations found for this patient.
+      </p>
+    </div>
+  </section>
+</div>

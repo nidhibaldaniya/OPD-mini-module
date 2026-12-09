@@ -1,0 +1,150 @@
+<div class="page-container">
+  <h2>Appointments</h2>
+
+  <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
+  <div *ngIf="errorMessage" class="alert alert-error">{{ errorMessage }}</div>
+
+  <section class="card">
+    <h3>Book Appointment</h3>
+    <form [formGroup]="appointmentForm" (ngSubmit)="onBookAppointment()" novalidate>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="appointmentPatient">Patient *</label>
+          <select id="appointmentPatient" formControlName="patientId">
+            <option value="">
+              {{ loadingPatients ? 'Loading patients...' : '-- Select Patient --' }}
+            </option>
+            <option *ngFor="let patient of patients" [value]="patient.id">
+              {{ patient.name }} ({{ patient.phoneNumber }})
+            </option>
+          </select>
+          <small class="field-error" *ngIf="isFieldInvalid('patientId')">
+            Please select a patient.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="doctorName">Doctor Name *</label>
+          <input
+            id="doctorName"
+            type="text"
+            formControlName="doctorName"
+            placeholder="e.g. Dr. Ananya Mehta"
+          />
+          <small class="field-error" *ngIf="isFieldInvalid('doctorName')">
+            Doctor name is required.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="appointmentDate">Appointment Date *</label>
+          <input
+            id="appointmentDate"
+            type="date"
+            [min]="todayDate"
+            formControlName="appointmentDate"
+          />
+          <small class="field-error" *ngIf="isFieldInvalid('appointmentDate')">
+            Please select today or a future date.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="appointmentTime">Appointment Time *</label>
+          <input
+            id="appointmentTime"
+            type="time"
+            formControlName="appointmentTime"
+          />
+          <small class="field-error" *ngIf="isFieldInvalid('appointmentTime')">
+            Appointment time is required.
+          </small>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="submitting || appointmentForm.invalid"
+        >
+          {{ submitting ? 'Booking...' : 'Book Appointment' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="section-header">
+      <h3>
+        {{ viewMode === 'today' ? "Today's Appointments" : 'All Appointments' }}
+      </h3>
+      <div class="view-toggle">
+        <button
+          type="button"
+          class="btn"
+          [class.btn-primary]="viewMode === 'today'"
+          [class.btn-secondary]="viewMode !== 'today'"
+          (click)="setViewMode('today')"
+          [disabled]="loadingAppointments"
+        >
+          Today's Appointments
+        </button>
+        <button
+          type="button"
+          class="btn"
+          [class.btn-primary]="viewMode === 'all'"
+          [class.btn-secondary]="viewMode !== 'all'"
+          (click)="setViewMode('all')"
+          [disabled]="loadingAppointments"
+        >
+          All Appointments
+        </button>
+      </div>
+    </div>
+
+    <p *ngIf="loadingAppointments" class="info-text">Loading appointments...</p>
+
+    <div class="table-wrapper" *ngIf="!loadingAppointments">
+      <table *ngIf="appointments.length > 0; else emptyAppointments">
+        <thead>
+          <tr>
+            <th>Appointment ID</th>
+            <th>Patient Name</th>
+            <th>Doctor Name</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let appointment of appointments">
+            <td>{{ appointment.id }}</td>
+            <td>{{ appointment.patientName }}</td>
+            <td>{{ appointment.doctorName }}</td>
+            <td>{{ appointment.appointmentDate }}</td>
+            <td>{{ appointment.appointmentTime }}</td>
+            <td>
+              <span
+                class="status-badge"
+                [class.status-booked]="appointment.status === 'BOOKED'"
+                [class.status-completed]="appointment.status === 'COMPLETED'"
+              >
+                {{ appointment.status }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <ng-template #emptyAppointments>
+        <p class="empty-message">
+          {{
+            viewMode === 'today'
+              ? 'No appointments scheduled for today.'
+              : 'No appointments found.'
+          }}
+        </p>
+      </ng-template>
+    </div>
+  </section>
+</div>
